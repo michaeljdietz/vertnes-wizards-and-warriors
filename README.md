@@ -71,3 +71,7 @@ make test CORE=../vertnes-libretro ROM=/path/to/game.nes
 ```
 
 The tests need the core's source code and your own game file. See [docs/NOTES.md](docs/NOTES.md) for how it works, what is tested and what isn't.
+
+## License
+
+[MIT](LICENSE). It covers this converter, not the game.

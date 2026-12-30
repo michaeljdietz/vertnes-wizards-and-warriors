@@ -11,6 +11,7 @@ This is a small converter. You give it your own copy of the game and it writes a
 - **See more of the level.** The picture is over 40% taller, so you see more of the forests, caves and castles above and below you. It's the real level, not stretched and not filler.
 - **Look before you leap.** Doors, gems and enemies below you come into view sooner, so there are fewer blind jumps.
 - **Fills an upright screen.** Made for vertical arcade monitors, with no big black bars while you play.
+- **No blank strips at the edges.** At the top or bottom of a level, the view stops at the edge of the map and the knight moves up or down the screen instead. Parts of the levels the original never had room to show are filled with the game's own art.
 - **The whole game.** All 47 areas, the boss rooms and the ending use the tall view.
 - **Life, gems and score stay put** at the bottom of the screen, below the action.
 - **Longer spider threads.** Threads carry on up into the new space instead of ending in mid-air.

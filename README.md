@@ -6,6 +6,19 @@ Turns the NES game **Wizards & Warriors** into a tall game for vertical screens,
 
 This is a small converter. You give it your own copy of the game and it writes a new, vertical one. **No game is included here.**
 
+## Features
+
+- **See more of the level.** The picture is over 40% taller, so you see more of the forests, caves and castles above and below you. It's the real level, not stretched and not filler.
+- **Look before you leap.** Doors, gems and enemies below you come into view sooner, so there are fewer blind jumps.
+- **Fills an upright screen.** Made for vertical arcade monitors, with no big black bars while you play.
+- **The whole game.** All 47 areas, the boss rooms and the ending use the tall view.
+- **Life, gems and score stay put** at the bottom of the screen, below the action.
+- **Longer spider threads.** Threads carry on up into the new space instead of ending in mid-air.
+- **Same game underneath.** Levels, enemies, items, jumps and difficulty aren't changed.
+- **Switch any time.** Select + Up flips between the tall view and the original one.
+
+**What to expect:** above you, the new space shows the level but not its doors, gems or enemies. Those appear once they reach the original view. The title and high-score screens keep their normal size, with black above and below.
+
 ## What you need
 
 1. **Your own copy** of Wizards & Warriors, US version, as a `.nes` file. The converter checks it and refuses any other version.

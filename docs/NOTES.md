@@ -18,4 +18,5 @@
 ## Known and open
 - With normal timing, some game state (`$0600-$06B1`) drifts from the original from about frame 799. That is timing only: the original drifts too when its NMI is delayed by 60 cycles.
 - `$06C0-$06E2` was found free by tracing random play in every room, and the memory comparison agrees. A list of every access from the game's code, and a guided playthrough, are still to do.
+- Moving things in the added area, checked over about 94,000 frames in all 47 rooms: below the original view the game's own sprites show (doors, gems, enemies). Above it none ever do, because the NES can't place a sprite above its picture. Only spider threads are extended upward, by added code.
 - Not played start to finish.

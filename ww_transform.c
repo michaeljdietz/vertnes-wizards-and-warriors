@@ -93,8 +93,10 @@ static void write_le16(uint8_t *p, uint16_t v) {
 #define ZP_TMP      0xFCu
 #define ZP_RMAX_HI  0xFDu  /* room_max_y high byte (low byte always 0, multiple of 256) */
 
-#define RAM_EXIT_TRAMP 0x0100u
-#define RAM_B2_READ    0x0110u
+/* $0100-$011D is the game's high-score table, so the RAM helpers must not live there.
+ * $06B2-$06FF is never used by the game. */
+#define RAM_EXIT_TRAMP 0x06C0u
+#define RAM_B2_READ    0x06CCu
 
 /* Emit b2_read_u16_into_ptr(addr16, y) -> A=byte; preserves X,Y */
 static void emit_b2_read_abs_y(asm_t *a, uint16_t base) {
@@ -104,7 +106,7 @@ static void emit_b2_read_abs_y(asm_t *a, uint16_t base) {
 }
 
 /* Build Bank 4 vertical-mode runtime ($8000+).
- * - Copies exit trampoline to $0100 and b2_read helper to $0110
+ * - Copies exit trampoline to $06C0 and b2_read helper to $06CC
  * - Checks gameplay guard (title/map -> $4100=0)
  * - Computes dynamic VERT_PAD_TOP / VERT_PAD_BOT from Bank 2 room descriptor
  * - Streams EXT_BG top & bottom bands (tiles + attributes) to $4110-$4116
@@ -136,7 +138,7 @@ static void build_bank4_code(uint8_t *b4, const uint8_t *b0_stub) {
         0x60              /* RTS */
     };
 
-    /* Copy exit_code to $0100 */
+    /* Copy exit_code to $06C0 */
     a_ldx_i(&a, (uint8_t)(sizeof(exit_code) - 1u));
     uint16_t cp1 = a_pc(&a);
     a_b(&a, 0xBD); size_t tbl1_ref = a.pos; a_w(&a, 0);
@@ -172,7 +174,7 @@ static void build_bank4_code(uint8_t *b4, const uint8_t *b0_stub) {
     /* Enter virtual coprocessor turbo window (pauses VBlank clock only) */
     a_lda_i(&a, 1); a_sta_a(&a, 0x410Eu);
 
-    /* Copy b2_read_code to $0110 */
+    /* Copy b2_read_code to $06CC */
     a_ldx_i(&a, (uint8_t)(sizeof(b2_read_code) - 1u));
     uint16_t cp2 = a_pc(&a);
     a_b(&a, 0xBD); size_t tbl2_ref = a.pos; a_w(&a, 0);

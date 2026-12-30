@@ -10,6 +10,17 @@
 #include <stdbool.h>
 #include "sha1.h"
 
+#define WW_VERSION "1.0.1"
+
+#ifdef _WIN32
+#include <windows.h>
+/* Started by double-click or by dropping a file on it: keep the window open to read the result. */
+static void wait_for_key(void) {
+    DWORD pid[2];
+    if (GetConsoleProcessList(pid, 2) == 1) { printf("\nPress Enter to close."); fflush(stdout); getchar(); }
+}
+#endif
+
 #define WW_SRC_PRG_SIZE   (128u * 1024u)
 #define WW_DST_PRG_SIZE   (256u * 1024u)
 #define WW_SRC_SHA1       "0305a626acdc6523ff168725c402c6f81ec5b106"
@@ -721,6 +732,10 @@ static void patch_bank3_ext_sprites(uint8_t *b3) {
 static void make_default_out_path(const char *in_path, char *out, size_t out_sz) {
     const char *dot = strrchr(in_path, '.');
     const char *sep = strrchr(in_path, '/');
+#ifdef _WIN32
+    const char *bs = strrchr(in_path, '\\');
+    if (bs && (!sep || bs > sep)) sep = bs;
+#endif
     if (dot && (!sep || dot > sep)) {
         size_t stem = (size_t)(dot - in_path);
         if (stem + 16 < out_sz) {
@@ -733,8 +748,11 @@ static void make_default_out_path(const char *in_path, char *out, size_t out_sz)
 }
 
 int main(int argc, char **argv) {
+#ifdef _WIN32
+    atexit(wait_for_key);
+#endif
     if (argc < 2 || strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0) {
-        printf("ww_transform - Wizards & Warriors (USA) -> nes_vert v3 ROM Transformer\n");
+        printf("ww_transform " WW_VERSION " - Wizards & Warriors (USA) -> nes_vert v3 ROM Transformer\n");
         printf("Usage: ww_transform <input.nes> [output.nes]\n");
         return (argc < 2) ? 2 : 0;
     }

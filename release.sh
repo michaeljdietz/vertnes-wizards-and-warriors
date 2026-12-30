@@ -1,7 +1,7 @@
 #!/bin/sh
-# Builds the ready-made downloads for every platform into build/release. Needs: python3 -m pip install ziglang
+# Builds the ready-made downloads for every platform into downloads. Needs: python3 -m pip install ziglang
 set -e
-V=$(sed -n 's/^#define WW_VERSION "\(.*\)"/\1/p' ww_transform.c); O=build/release; mkdir -p $O
+V=$(sed -n 's/^#define WW_VERSION "\(.*\)"/\1/p' ww_transform.c); O=downloads; mkdir -p $O
 b() { python3 -m ziglang cc -target "$1" $3 -O2 -s -o "$O/$2" ww_transform.c sha1.c; echo "$2"; }
 b x86_64-windows-gnu     ww_transform-$V-windows.exe
 b x86_64-macos           ww_transform-$V-mac-intel

@@ -2,7 +2,7 @@ CC     ?= cc
 CFLAGS ?= -O2 -Wall -Wextra
 
 # Tests only: the vertical NES core's source folder, and your own game file.
-CORE ?= ../vertical-nes-libretro
+CORE ?= ../vertnes-libretro
 ROM  ?= wizards.nes
 FRAMES ?= 2000
 CORE_C = $(filter-out %/libretro_core.c,$(wildcard $(CORE)/src/*.c))

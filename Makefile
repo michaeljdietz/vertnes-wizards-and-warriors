@@ -20,15 +20,16 @@ build/runtime_s.h: runtime.s
 	@mkdir -p build
 	(echo 'static const char RUNTIME_SOURCE[] ='; sed 's/"/\\"/g; s/.*/"&\\n"/' runtime.s; echo ';') > $@
 
-build/%: tests/%.c
+build/%: tests/%.c tests/harness.h
 	@test -f "$(CORE)/src/libretro_core.c" || { echo "Core source not found. Use: make test CORE=/path/to/core ROM=/path/to/game.nes"; exit 1; }
 	@mkdir -p build
 	$(CC) -O2 -w $(CORE_I) -o $@ $< $(CORE_C)
 
-test: ww_transform build/v3_avatar_suite build/compare_with_original
+test: ww_transform build/v3_avatar_suite build/compare_with_original build/pop_in
 	./ww_transform "$(ROM)" build/vertical.nes
 	./build/v3_avatar_suite build/vertical.nes
 	./build/compare_with_original "$(ROM)" build/vertical.nes $(FRAMES)
+	./build/pop_in "$(ROM)" build/vertical.nes $(FRAMES)
 
 clean:
 	rm -rf ww_transform build

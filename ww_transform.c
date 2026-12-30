@@ -118,8 +118,9 @@ int main(int argc, char **argv) {
     memcpy(out + 16u, in_buf + 16u, WW_SRC_PRG_SIZE);
     free(in_buf);
 
-    /* Bank 4 is empty but for the end of bank 0 ($FF80 on), which every bank needs */
-    memcpy(out + 16u + 5u * 0x8000u - 0x80u, out + 16u + 0x8000u - 0x80u, 0x80u);
+    /* Bank 4 is empty but for the end of bank 0 ($FF69 on), which every bank needs:
+     * far calls and the interrupt code */
+    memcpy(out + 16u + 5u * 0x8000u - 0x97u, out + 16u + 0x8000u - 0x97u, 0x97u);
     if (!asm6502(RUNTIME_SOURCE, out + 16u, WW_DST_PRG_SIZE)) { free(out); return 2; }
 
     uint8_t *ftr = out + 16u + WW_DST_PRG_SIZE;

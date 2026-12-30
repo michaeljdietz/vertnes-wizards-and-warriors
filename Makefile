@@ -10,8 +10,15 @@ CORE_I = -I$(CORE) -I$(CORE)/include -I$(CORE)/src
 
 all: ww_transform
 
-ww_transform: ww_transform.c sha1.c sha1.h
-	$(CC) $(CFLAGS) -o $@ ww_transform.c sha1.c
+SOURCES = ww_transform.c asm6502.c sha1.c
+
+ww_transform: $(SOURCES) asm6502.h sha1.h build/runtime_s.h
+	$(CC) $(CFLAGS) -Ibuild -o $@ $(SOURCES)
+
+# The added game code as a C string
+build/runtime_s.h: runtime.s
+	@mkdir -p build
+	(echo 'static const char RUNTIME_SOURCE[] ='; sed 's/"/\\"/g; s/.*/"&\\n"/' runtime.s; echo ';') > $@
 
 build/%: tests/%.c
 	@test -f "$(CORE)/src/libretro_core.c" || { echo "Core source not found. Use: make test CORE=/path/to/core ROM=/path/to/game.nes"; exit 1; }

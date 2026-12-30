@@ -1,0 +1,9 @@
+# never commit game files
+*.nes
+*.NES
+*.zip
+/ww_transform
+/build/
+*.o
+*.so
+*.ppm

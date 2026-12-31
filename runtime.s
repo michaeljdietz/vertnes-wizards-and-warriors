@@ -9,14 +9,15 @@ STATUS_LINE = $4108         ; first line of the game's status bar
 STATUS_H    = $4109
 BLANK_COLOR = $410A
 FREE_TIME   = $410E
-BAND_SELECT = $4110         ; 0 above, 1 below
+BAND_SELECT = $4110         ; 0 above, 1 below, 2 left edge, 3 the column after it
+;         ; 0 above, 1 below
 BAND_COLUMN = $4111
 BAND_ROW    = $4112
 BAND_TILE   = $4113         ; also moves to the next column
 BAND_COLORS = $4114
 BAND_FINE_X = $4115
 BAND_FINE_Y = $4116
-BAND_CLEAR  = $4117         ; 1 above, 2 below, 3 both
+BAND_CLEAR  = $4117         ; bits: 1 above, 2 below, 4 left edge
 SPR_CLEAR   = $4120
 SPR_X       = $4121
 SPR_Y       = $4122
@@ -118,6 +119,15 @@ v_seen      = $06E8         ; what s_away would be without the tall view
 v_keep      = $06E9         ; bit 7: leave s_away as the game set it
 v_drawn     = $06BE         ; not 0 when the game has drawn everything for the next picture
 v_waiting   = $06BF         ; 1 while drawing things that have no slot yet
+; Bands: the last 32 x 32 block and the last palette looked up, and where they are for.
+; Without these every tile took the whole way through the level's tables.
+v_block     = $06EA         ; address, high byte 0 = none
+v_block_x   = $06EC         ; low bytes of wx, wy, the lowest 5 bits clear; 1 = nothing yet
+v_block_y   = $06ED
+v_color     = $06F0
+v_color_x   = $06F1         ; the same with the lowest 4 bits clear
+v_color_y   = $06F2
+; The same bytes later on, for the things in the level:
 v_row       = $06EA         ; grid cells
 v_row_end   = $06EB
 v_col       = $06EC
@@ -291,13 +301,89 @@ low_ok:
         LDA g_ppuctrl
         AND #8
         BEQ level_shown
-        LDA #3                  ; black above and below, and nothing on top of it
+        LDA #7                  ; black above and below, and nothing on top of it
         STA BAND_CLEAR
         LDA #0
         STA SPR_CLEAR
         STA v_drawn
         JMP bands_done
 level_shown:
+
+; The left edge. The console's tile map is just as wide as the picture, so the game hides
+; the left 8 dots and loads what comes in at the right there. The core shows those dots, so
+; this draws the level over them: two tile columns from top to bottom, of which 8 dots show.
+; The second column goes first: cores before 3.0.6 only know one, and keep the last.
+EDGE_ROWS   = 38
+        LDA #1
+        STA column
+edge_column:
+        CLC
+        ADC #2                  ; A = column
+        STA BAND_SELECT
+        LDA g_cam_x
+        AND #7
+        STA BAND_FINE_X
+        LDA g_cam_y
+        SEC
+        SBC pad_top
+        STA wy
+        LDA g_cam_y+1
+        SBC #0
+        STA wy+1
+        LDA wy
+        AND #7
+        STA BAND_FINE_Y
+        LDA wy
+        AND #$F8
+        STA wy
+        LDA column
+        ASL
+        ASL
+        ASL
+        ADC g_cam_x
+        STA wx
+        LDA g_cam_x+1
+        ADC #0
+        STA wx+1
+        LDA #1                  ; nothing looked up yet
+        STA v_block_x
+        STA v_color_x
+        LDA #0
+        STA row
+next_edge_row:
+        LDA row
+        STA BAND_ROW
+        LDA wy+1
+        BMI edge_outside
+        CMP level_h
+        BCS edge_outside
+        JSR level_tile
+        PHA
+        JSR level_colors
+        STA BAND_COLORS
+        PLA
+        JMP edge_tile
+edge_outside:
+        LDA #0
+        STA BAND_COLORS
+edge_tile:
+        STA BAND_TILE
+        LDA wy
+        CLC
+        ADC #8
+        STA wy
+        BCC edge_same_screen
+        INC wy+1
+edge_same_screen:
+        INC row
+        LDA row
+        CMP #EDGE_ROWS
+        BNE next_edge_row
+        DEC column
+        BMI edge_done
+        LDA column
+        JMP edge_column
+edge_done:
 
         ; ---- the level above and below
         LDA #0
@@ -362,6 +448,9 @@ rows_ok:
         LDA #0
         STA row
 next_row:
+        LDA #1                  ; nothing looked up yet
+        STA v_block_x
+        STA v_color_x
         LDA #0
         STA BAND_COLUMN
         LDA row
@@ -372,6 +461,9 @@ next_row:
         STA wx+1
         LDA #0
         STA column
+; The 32 columns wrap around: while the camera is between two tiles, column 0 also shows at
+; the right edge. At the left the edge layer covers it, so it gets what belongs at the right.
+        INC wx+1
 next_column:
         LDA wy+1
         BMI outside
@@ -396,6 +488,13 @@ column_done:
         LDA wx+1
         ADC #0
         STA wx+1
+        LDA column
+        BNE column_counted
+        DEC wx+1
+        LDA #1                  ; back where the low bytes are the same: look up anew
+        STA v_block_x
+        STA v_color_x
+column_counted:
         INC column
         LDA column
         CMP #32
@@ -434,6 +533,31 @@ restore:
 
 ; ---- tile at wx, wy: screen, 64-dot block, 32-dot block, 8-dot tile
 level_tile:
+        LDA wx
+        AND #$E0
+        CMP v_block_x
+        BNE new_block
+        LDA wy
+        AND #$E0
+        CMP v_block_y
+        BNE new_block
+        LDA v_block
+        STA ptr
+        LDA v_block+1
+        STA ptr+1
+        BEQ no_block
+        JMP in_block
+no_block:
+        RTS                     ; A = 0
+new_block:
+        LDA wx
+        AND #$E0
+        STA v_block_x
+        LDA wy
+        AND #$E0
+        STA v_block_y
+        LDA #0
+        STA v_block+1
         LDX wy+1
         LDA g_screenrow,X
         CLC
@@ -505,7 +629,10 @@ screen_ok:
         ADC g_map_add+1
         STA ptr+1
         CMP #$80
-        BCC no_tile
+        BCS map_ok
+        LDA #0
+        RTS
+map_ok:
         LDA wy
         AND #$20
         LSR
@@ -547,6 +674,10 @@ screen_ok:
         STA ptr+1
         CMP #$80
         BCC no_tile
+        STA v_block+1
+        LDA ptr
+        STA v_block
+in_block:
         LDA wy
         AND #$18
         LSR
@@ -570,6 +701,27 @@ no_tile:
 ; The room is cut into colored strips by height; most modes have one line where the
 ; colors change. Y ends up as the colors of the outer 32 dots, tmp as those between.
 level_colors:
+        LDA wx
+        AND #$F0
+        CMP v_color_x
+        BNE new_color
+        LDA wy
+        AND #$F0
+        CMP v_color_y
+        BNE new_color
+        LDA v_color
+        RTS
+new_color:
+        LDA wx
+        AND #$F0
+        STA v_color_x
+        LDA wy
+        AND #$F0
+        STA v_color_y
+        JSR look_up_color
+        STA v_color
+        RTS
+look_up_color:
         LDA wy                  ; X = height in units of 16 lines
         LSR
         LSR

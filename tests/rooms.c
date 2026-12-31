@@ -58,10 +58,33 @@ static int check_found_page(const rom_t *rom) {
     return report("\"Thou hath discovered\" is a clean page, and the level comes back", pages > 60 && !dirty && after);
 }
 
+/* The last life goes: "GAME OVER ... CONTINUE" must be black above and below, too. The knight runs
+ * about in the forest without spare lives until something has hit him often enough. */
+static int check_game_over(const rom_t *rom) {
+    enum { LIVES = 0x77, GAME_OVER = 0x14 };
+    int pages = 0, dirty = 0;
+    start_game(rom, 0);
+    new_player(9);
+    for (int f = 0; f < 12000 && pages < 200; f++) {
+        if (pages) {                                       /* any button would go on */
+            memset(buttons, 0, sizeof buttons);
+            retro_run();
+        } else play_frame();
+        if (f < 900) continue;
+        if (RAM[3] == 2) RAM[LIVES] = 0;
+        if (RAM[3] == GAME_OVER && ++pages > 30) {
+            int top = g_vert_ext.pad_top;
+            dirty += lit(0, top) + lit(top + PLAY_LINES, PLAYFIELD) != 0;
+        }
+    }
+    printf("  game over shown for %d frames, %d of them with something around it\n", pages, dirty);
+    return report("The continue page is clean", pages >= 60 && !dirty);
+}
+
 int main(int argc, char **argv) {
     static rom_t rom;
     if (argc < 2) { fprintf(stderr, "usage: %s <vertical.nes> [folder for pictures]\n", argv[0]); return 2; }
     load_rom(argv[1], &rom);
     start_core();
-    return check_rooms(&rom, argc > 2 ? argv[2] : NULL) | check_found_page(&rom);
+    return check_rooms(&rom, argc > 2 ? argv[2] : NULL) | check_found_page(&rom) | check_game_over(&rom);
 }

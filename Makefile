@@ -25,11 +25,12 @@ build/%: tests/%.c tests/harness.h
 	@mkdir -p build
 	$(CC) -O2 -w $(CORE_I) -o $@ $< $(CORE_C)
 
-test: ww_transform build/rooms build/compare_with_original build/pop_in
+test: ww_transform build/rooms build/compare_with_original build/pop_in build/seams
 	./ww_transform "$(ROM)" build/vertical.nes
 	./build/rooms build/vertical.nes
 	./build/compare_with_original "$(ROM)" build/vertical.nes $(FRAMES)
 	./build/pop_in "$(ROM)" build/vertical.nes $(FRAMES)
+	./build/seams build/vertical.nes $(FRAMES)
 
 clean:
 	rm -rf ww_transform build

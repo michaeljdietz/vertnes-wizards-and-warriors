@@ -12,7 +12,7 @@
 #include "runtime_s.h"
 #include "sha1.h"
 
-#define WW_VERSION "1.0.1"
+#define WW_VERSION "1.1.0"
 
 #ifdef _WIN32
 #include <windows.h>

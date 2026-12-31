@@ -116,7 +116,7 @@ v_low       = $06E5         ; and below it (2 bytes)
 v_collect   = $06E7         ; 1 while collecting sprites for the added area
 v_seen      = $06E8         ; what s_away would be without the tall view
 v_keep      = $06E9         ; bit 7: leave s_away as the game set it
-v_drawn     = $06FF         ; not 0 when the game has drawn everything for the next picture
+v_drawn     = $06BE         ; not 0 when the game has drawn everything for the next picture
 v_waiting   = $06BF         ; 1 while drawing things that have no slot yet
 v_row       = $06EA         ; grid cells
 v_row_end   = $06EB
@@ -124,7 +124,7 @@ v_col       = $06EC
 v_col_from  = $06ED
 v_col_end   = $06EE
 flipped     = $06EF         ; 1 while collecting a thing that is mirrored
-v_zp        = $06F0         ; 15 bytes
+v_zp        = $06F0         ; 16 bytes
 
 PLAY_H      = 185           ; lines of the game's own picture above the status bar
 EXTRA       = 107           ; lines added in all
@@ -779,7 +779,7 @@ drawn:  LDA #0
         STA v_drawn
         STA v_waiting
         STA SPR_CLEAR
-        LDX #14
+        LDX #15
 keep_zp:
         LDY zp_list,X
         LDA $0000,Y
@@ -814,7 +814,7 @@ slot_empty:
         STA v_collect
         LDA #2
         STA ram_bank
-        LDX #14
+        LDX #15
 zp_back:
         LDY zp_list,X
         LDA v_zp,X
@@ -823,7 +823,7 @@ zp_back:
         BPL zp_back
         RTS
 zp_list:                        ; what the game's drawing code changes
-        .byte $00, $04, $05, $06, $1B, $1C, $1D, $44, $46, $5B, $5C, $64, $65, $68, $92
+        .byte $00, $04, $05, $06, $1B, $1C, $1D, $44, $46, $5B, $5C, $64, $65, $66, $68, $92
 
 
 ; A slot's properties, kept in v_slot while it is drawn or borrowed

@@ -31,12 +31,12 @@ This is a small converter. You give it your own copy of the game and it writes a
 
 | Your computer | Download |
 |---|---|
-| Windows | [ww_transform-1.1.1-windows.exe](downloads/ww_transform-1.1.1-windows.exe?raw=true) |
-| Mac, M1 or newer | [ww_transform-1.1.1-mac-apple-silicon](downloads/ww_transform-1.1.1-mac-apple-silicon?raw=true) |
-| Mac, Intel | [ww_transform-1.1.1-mac-intel](downloads/ww_transform-1.1.1-mac-intel?raw=true) |
-| Linux PC | [ww_transform-1.1.1-linux-pc](downloads/ww_transform-1.1.1-linux-pc?raw=true) |
-| RetroPie | [ww_transform-1.1.1-retropie](downloads/ww_transform-1.1.1-retropie?raw=true) |
-| Linux on 64-bit ARM | [ww_transform-1.1.1-linux-arm64](downloads/ww_transform-1.1.1-linux-arm64?raw=true) |
+| Windows | [ww_transform-1.1.2-windows.exe](downloads/ww_transform-1.1.2-windows.exe?raw=true) |
+| Mac, M1 or newer | [ww_transform-1.1.2-mac-apple-silicon](downloads/ww_transform-1.1.2-mac-apple-silicon?raw=true) |
+| Mac, Intel | [ww_transform-1.1.2-mac-intel](downloads/ww_transform-1.1.2-mac-intel?raw=true) |
+| Linux PC | [ww_transform-1.1.2-linux-pc](downloads/ww_transform-1.1.2-linux-pc?raw=true) |
+| RetroPie | [ww_transform-1.1.2-retropie](downloads/ww_transform-1.1.2-retropie?raw=true) |
+| Linux on 64-bit ARM | [ww_transform-1.1.2-linux-arm64](downloads/ww_transform-1.1.2-linux-arm64?raw=true) |
 
 **Windows:** drag your `.nes` file onto the downloaded program. If Windows warns about an unknown program, choose **More info**, then **Run anyway**.
 
@@ -44,7 +44,7 @@ This is a small converter. You give it your own copy of the game and it writes a
 
 ```
 chmod +x ww_transform-*
-./ww_transform-1.1.1-retropie "Wizards & Warriors.nes"
+./ww_transform-1.1.2-retropie "Wizards & Warriors.nes"
 ```
 
 On a Mac, run `xattr -d com.apple.quarantine ww_transform-*` first if it says the program can't be opened.

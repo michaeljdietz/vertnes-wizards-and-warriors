@@ -11,14 +11,16 @@
 - Two small helpers run from RAM at `$06C0-$06C9` and `$06CC-$06E2`.
 
 ## Changes
+- **1.1.2:** no more one-frame blink when a thing crosses the edge of the old picture (CRC32 `277b7cfe`).
 - **1.1.1:** no more sliced trees at the left edge, and no wrong sliver at the right edge of the added lines. About a quarter less work for the emulator. Best with core 3.0.6; with older cores part of the left edge stays wrong (CRC32 `5bc6aca2`).
 - **1.1.0:** doors, gems, chests and enemies show in the whole picture and nothing pops into view at the old edges. Flyers and spiders start beyond the new edges. No more pieces of the level around "Thou hath discovered" pages (CRC32 `041107ff`).
 - **1.0.1:** the RAM helpers moved away from `$0100-$0126`. The game keeps its high scores at `$0100-$011D`, so 1st and 2nd place showed garbage. On Windows the window stays open until Enter is pressed. The converted game is the same with or without the Windows change (CRC32 `0d2cc1b7`).
 - **1.0.0:** first version, built with Gemini (CRC32 `982bb44f`).
 
 ## Tests
-`make test CORE=... ROM=...` runs all four. All pass on 1.1.1 with core 3.0.6. They share `tests/harness.h`.
+`make test CORE=... ROM=...` runs all five. All pass on 1.1.2 with core 3.0.6. They share `tests/harness.h`.
 - `tests/rooms.c`: all 47 rooms have the right layout. Opens a door to a gem page and loses the last life, and checks that both pages are clean and the level comes back. 1.0.1 fails both.
+- `tests/jumping.c`: moves the camera up and down so that meat, keys, chests, doors and eagles in the forest cross the old edges, and looks for them on every frame. Fails on 1.0.1 (missing in 38 of 100 frames) and 1.1.1 (59 frames), passes on 1.1.2. A gap is allowed only when the game's own sprite list is full: then the original flickers, too.
 - `tests/seams.c`: the game's own picture and the added lines must show the same level, dot by dot, up to both edges. 1.0.1 has 2 to 7 wrong dots in 100 in some levels, 1.1.1 at most 2 in 1,000 (doors that stand open).
 - `tests/pop_in.c`: watches the sprites on screen for things that appear or vanish in plain sight above or below the old picture. It first plays the original to learn what comes and goes there by design (points, smoke, sparks, blinking gems). 1.0.1 fails with hundreds of cases, 1.1.0 has none.
 - `tests/compare_with_original.c`: same button presses in both games. High scores must match. With the added code charged no time, and flyers told to use the old picture, all game memory must match.

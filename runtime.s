@@ -1467,8 +1467,8 @@ cell_done:
         LDX #BORROWED
         JMP put_slot_back
 
-; At the edge of its own picture the game puts a thing in a slot and frees it again
-; every other frame, before it has set its picture. Carry set if that is so for thing Y.
+; When a thing gets a slot, it has no picture yet for a frame. At the edge of the game's own
+; picture that can happen again and again. Carry set if that is so for thing Y.
 just_put_in_slot:
         LDX #LIST_END-1
 find_slot:
@@ -1477,8 +1477,6 @@ find_slot:
         TYA
         CMP s_thing,X
         BNE other_slot
-        LDA s_away,X
-        BEQ other_slot
         LDA s_picture,X
         BEQ slot_found          ; with carry set by the CMP
 other_slot:
